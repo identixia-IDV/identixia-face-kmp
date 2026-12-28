@@ -1,0 +1,3 @@
+headers = identixia_face.h
+headerFilter = identixia_face.h
+package = com.identixia.face.nativeapi
