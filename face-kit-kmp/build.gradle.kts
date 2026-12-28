@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.identixia"
-version = "2.0.1"
+version = "2.0.3"
 
 kotlin {
     androidTarget { publishLibraryVariants("release") }
@@ -21,7 +21,7 @@ kotlin {
     }
     sourceSets {
         androidMain.dependencies {
-            implementation("com.identixia:face-sdk-core:2.0.1")
+            implementation("com.identixia:face-sdk-core:2.0.3")
         }
     }
 }
