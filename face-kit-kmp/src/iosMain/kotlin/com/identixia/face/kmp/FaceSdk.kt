@@ -1,16 +1,15 @@
 package com.identixia.face.kmp
 
+import cnames.structs.ix_face_ctx
+import cnames.structs.ix_face_result
 import com.identixia.face.nativeapi.ix_face_activate
 import com.identixia.face.nativeapi.ix_face_create
-import com.identixia.face.nativeapi.ix_face_ctx
 import com.identixia.face.nativeapi.ix_face_destroy
 import com.identixia.face.nativeapi.ix_face_execute
 import com.identixia.face.nativeapi.ix_face_part
 import com.identixia.face.nativeapi.ix_face_request
-import com.identixia.face.nativeapi.ix_face_result
 import com.identixia.face.nativeapi.ix_face_result_json
 import com.identixia.face.nativeapi.ix_face_result_release
-import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.CPointerVar
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -24,9 +23,10 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.nativeNullPtr
 import kotlinx.cinterop.pin
 import kotlinx.cinterop.ptr
+import kotlinx.cinterop.readBytes
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.sizeOf
-import kotlinx.cinterop.toKString
+import kotlinx.cinterop.useContents
 import kotlinx.cinterop.value
 
 @OptIn(ExperimentalForeignApi::class)
@@ -43,9 +43,13 @@ actual class FaceSdk {
         fill(request, configJson, emptyMap(), pins)
         try {
             val status = ix_face_create(request.ptr, ctx.ptr, out.ptr)
-            out.value?.let { ix_face_result_release(it) }
-            val opened = ctx.value ?: error("open failed")
-            if (status != 0) error("open failed")
+            val reason = out.value?.let { result ->
+                val text = ix_face_result_json(result).useContents { ptr?.readBytes(len.toInt())?.decodeToString() }
+                ix_face_result_release(result)
+                text
+            }.orEmpty()
+            val opened = ctx.value
+            if (status != 0 || opened == null) error("open failed (status $status): $reason")
             opened.rawValue.toLong()
         } finally {
             pins.forEach { it.unpin() }
@@ -62,8 +66,8 @@ actual class FaceSdk {
             ix_face_execute(context.asCtx(), request.ptr, out.ptr)
             val result = out.value ?: error("execute failed")
             try {
-                val blob = ix_face_result_json(result)
-                blob.ptr?.reinterpret<ByteVar>()?.toKString() ?: "{}"
+                // The JSON has a length and no terminating zero.
+                ix_face_result_json(result).useContents { ptr?.readBytes(len.toInt())?.decodeToString() } ?: "{}"
             } finally {
                 ix_face_result_release(result)
             }

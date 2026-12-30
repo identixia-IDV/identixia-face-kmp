@@ -5,10 +5,13 @@ plugins {
 }
 
 group = "com.identixia"
-version = "2.0.3"
+version = "2.0.4"
 
 kotlin {
-    androidTarget { publishLibraryVariants("release") }
+    androidTarget {
+        publishLibraryVariants("release")
+        compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+    }
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.compilations.getByName("main") {
             cinterops {
@@ -21,7 +24,7 @@ kotlin {
     }
     sourceSets {
         androidMain.dependencies {
-            implementation("com.identixia:face-sdk-core:2.0.3")
+            implementation("com.identixia:face-sdk-core:2.0.4")
         }
     }
 }
@@ -30,6 +33,10 @@ android {
     namespace = "com.identixia.face.kmp"
     compileSdk = 35
     defaultConfig { minSdk = 24 }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
 }
 
 publishing {
