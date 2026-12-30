@@ -1,5 +1,10 @@
 # Identixia FaceSDK for Kotlin Multiplatform
 
+Kotlin Multiplatform SDK for face recognition, liveness detection, and biometric verification on Android and iOS.
+
+<!-- identixia-sample-links -->
+See the [Identixia Face SDK sample apps](https://github.com/identixia-IDV/identixia-face-samples) for platform examples and [release downloads](https://github.com/identixia-IDV/identixia-face-samples/releases).
+
 Shared Android and iOS kit `com.identixia:face-kit-kmp`.
 
 ## Install
